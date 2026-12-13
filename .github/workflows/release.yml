@@ -6,7 +6,7 @@ name: Release
 on:
   push:
     branches: [master]
-    paths-ignore: ["**.md", "LICENSE*"]
+    paths-ignore: ["**.md", "LICENSE*", ".github/**"]
   workflow_dispatch:
 
 permissions:
@@ -60,5 +60,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           awk -v head="## [$VERSION]" 'index($0, head) == 1 { found = 1; next } /^## \[/ { found = 0 } found' CHANGELOG.md > notes.md
+          # Without a CHANGELOG.md section, GitHub writes the notes from the commits.
+          if grep -q '[^[:space:]]' notes.md; then set -- --notes-file notes.md; else set -- --generate-notes; fi
           gh release create "$VERSION" binaries/linux_space_finder binaries/windows_space_finder.exe \
-            --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+            --target "$GITHUB_SHA" --title "$VERSION" "$@"
