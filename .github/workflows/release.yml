@@ -42,7 +42,7 @@ jobs:
         if: steps.version.outputs.version
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends just gcc-mingw-w64-x86-64
+          sudo apt-get install -y --no-install-recommends just gcc-mingw-w64-x86-64 libfontconfig1-dev
           pip install cargo-zigbuild
           rustup target add x86_64-pc-windows-gnu
 
